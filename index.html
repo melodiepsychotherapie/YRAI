@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YRAI — Questionnaire | Espace de passation</title>
+<style>
+
+  :root {
+    --olive: #818e71;
+    --ocre: #c0914d;
+    --peche: #f5b083;
+    --terra: #b67e72;
+    --beige: #ffedd6;
+    --sauge: #dcedd1;
+    --orange: #e37627;
+    --sable: #ece5d0;
+    --noir: #1a1a1a;
+    --blanc: #ffffff;
+    --blanc-casse: #fffeea;
+    --beige-rose: #e4dad1;
+    --faible: #6a9a6a;
+    --moderee: #c09040;
+    --elevee: #c05040;
+    /* category accent colors */
+    --comp: #7a8e9e;
+    --cogn: #9e7a8a;
+    --soma: #7a9e8a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Aptos', 'Segoe UI', Arial, sans-serif;
+    background: var(--sable);
+    color: var(--noir);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .doc-header {
+    background: var(--olive);
+    color: white;
+    padding: 18px 32px 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .doc-header h1 {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .doc-header .sub { font-size: 11px; opacity: 0.85; font-style: italic; }
+  .label-doc {
+    margin-left: auto;
+    background: var(--ocre);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+  }
+
+  .container { max-width: 920px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  .identite {
+    background: var(--blanc-casse);
+    border: 1px solid var(--beige-rose);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+  }
+  .identite label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.7px; display: block; margin-bottom: 3px; }
+  .identite input {
+    border: none; border-bottom: 1px solid var(--beige-rose);
+    background: transparent; width: 100%;
+    font-family: 'Aptos', 'Segoe UI', Arial, sans-serif; font-size: 13px; padding: 2px 0; outline: none; color: var(--noir);
+  }
+  .identite input:focus { border-bottom-color: var(--olive); }
+
+  .consigne {
+    background: var(--beige);
+    border-left: 3px solid var(--ocre);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .consigne strong { color: var(--olive); }
+  .consigne .echelle { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; }
+  .consigne .avertissement { margin-top: 8px; font-style: italic; color: #777; font-size: 11px; }
+
+  .cat-nav { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .cat-btn {
+    background: var(--blanc-casse); border: 1px solid var(--beige-rose);
+    padding: 6px 14px; border-radius: 20px; font-size: 11px; cursor: pointer;
+    font-family: 'Aptos', 'Segoe UI', Arial, sans-serif; transition: all 0.15s; color: var(--noir);
+  }
+  .cat-btn:hover { background: var(--sauge); border-color: var(--olive); }
+  .cat-btn.active { background: var(--olive); color: white; border-color: var(--olive); }
+  .cat-btn.comp.active { background: var(--comp); border-color: var(--comp); }
+  .cat-btn.cogn.active { background: var(--cogn); border-color: var(--cogn); }
+  .cat-btn.soma.active { background: var(--soma); border-color: var(--soma); }
+
+  /* Progress bar */
+  .progress-bar {
+    background: var(--blanc-casse);
+    border: 1px solid var(--beige-rose);
+    border-radius: 4px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: #666;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--beige-rose);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--olive);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .categorie-block { margin-bottom: 24px; }
+
+  .categorie-header {
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px 4px 0 0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .categorie-header.comp { background: var(--comp); }
+  .categorie-header.cogn { background: var(--cogn); }
+  .categorie-header.soma { background: var(--soma); }
+
+  .dimension-block {
+    background: var(--blanc);
+    border: 1px solid var(--beige-rose);
+    border-top: none;
+    margin-bottom: 1px;
+  }
+  .dimension-block:last-child { border-radius: 0 0 4px 4px; }
+
+  .dimension-header {
+    background: var(--beige);
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--beige-rose);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .dim-code { font-family: 'Georgia', 'Times New Roman', serif; font-size: 14px; font-weight: 600; min-width: 36px; }
+  .dim-code.comp { color: var(--comp); }
+  .dim-code.cogn { color: var(--cogn); }
+  .dim-code.soma { color: var(--soma); }
+  .dim-title { font-size: 13px; font-weight: 600; color: var(--noir); }
+
+  .strategie-box {
+    padding: 8px 16px;
+    font-size: 11.5px;
+    color: #555;
+    background: var(--blanc-casse);
+    border-bottom: 1px solid var(--beige-rose);
+    line-height: 1.6;
+  }
+  .strategie-box em { color: var(--terra); font-style: normal; font-weight: 500; }
+
+  table.items-table { width: 100%; border-collapse: collapse; }
+  table.items-table thead th {
+    background: var(--sable);
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #666;
+    padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--beige-rose);
+  }
+  table.items-table thead th.col-item { text-align: left; padding-left: 16px; }
+  table.items-table thead th.col-n { width: 32px; }
+  table.items-table thead th.col-notes { width: 140px; }
+  table.items-table tbody tr:nth-child(even) { background: #fafaf8; }
+  table.items-table tbody tr:hover { background: var(--sauge); }
+  table.items-table td { padding: 7px 6px; border-bottom: 1px solid #f0ece6; vertical-align: middle; }
+  table.items-table td.col-n { text-align: center; font-weight: 600; color: #888; font-size: 12px; width: 32px; padding-left: 10px; }
+  table.items-table td.col-item { font-size: 12.5px; line-height: 1.5; padding-left: 16px; }
+
+  .score-btns { display: flex; gap: 3px; justify-content: center; }
+  .score-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--beige-rose); background: var(--blanc);
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    font-family: 'Aptos', 'Segoe UI', Arial, sans-serif; color: #888;
+    transition: all 0.12s; display: flex; align-items: center; justify-content: center;
+  }
+  .score-btn:hover { background: var(--beige); border-color: var(--ocre); color: var(--ocre); }
+  .score-btn.selected { background: var(--olive); border-color: var(--olive); color: white; }
+  .score-btn.selected.comp { background: var(--comp); border-color: var(--comp); }
+  .score-btn.selected.cogn { background: var(--cogn); border-color: var(--cogn); }
+  .score-btn.selected.soma { background: var(--soma); border-color: var(--soma); }
+
+  td.col-notes input {
+    border: none; border-bottom: 1px solid var(--beige-rose);
+    background: transparent; width: 100%;
+    font-family: 'Aptos', 'Segoe UI', Arial, sans-serif; font-size: 11px; padding: 2px 4px; outline: none; color: var(--noir);
+  }
+  td.col-notes input:focus { border-bottom-color: var(--olive); }
+
+  .score-row {
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 16px; font-size: 12px;
+    border-top: 1px solid;
+  }
+  .score-row.comp { background: #e8eef2; border-color: #b8cad4; }
+  .score-row.cogn { background: #f0e8ee; border-color: #d4b8c8; }
+  .score-row.soma { background: #e8f2ec; border-color: #b8d4c0; }
+  .score-row .score-val { font-family: 'Georgia', 'Times New Roman', serif; font-size: 20px; font-weight: 600; min-width: 56px; }
+  .score-row.comp .score-val { color: var(--comp); }
+  .score-row.cogn .score-val { color: var(--cogn); }
+  .score-row.soma .score-val { color: var(--soma); }
+  .score-row .score-val span.denom { font-size: 13px; color: #888; font-weight: 400; }
+
+  .intensite-badge {
+    padding: 4px 12px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .intensite-badge.faible { background: #e8f5e8; color: var(--faible); border: 1px solid #b8d8b8; }
+  .intensite-badge.moderee { background: #fdf3e0; color: var(--moderee); border: 1px solid #e8d090; }
+  .intensite-badge.elevee { background: #fde8e6; color: var(--elevee); border: 1px solid #e8a8a0; }
+  .intensite-badge.nc { background: #f0f0f0; color: #999; border: 1px solid #ddd; }
+
+  /* Recap */
+  .recap-section { background: var(--blanc); border: 1px solid var(--beige-rose); border-radius: 4px; margin-top: 28px; overflow: hidden; }
+  .recap-header { background: var(--olive); color: white; padding: 10px 18px; font-family: 'Georgia', 'Times New Roman', serif; font-size: 16px; font-weight: 500; }
+  table.recap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.recap-table thead th { background: var(--sable); padding: 7px 12px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #666; border-bottom: 1px solid var(--beige-rose); }
+  table.recap-table tbody td { padding: 8px 12px; border-bottom: 1px solid #f0ece6; vertical-align: middle; }
+  table.recap-table tbody tr:nth-child(even) td { background: #fafaf8; }
+  .recap-cat-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; color: white; }
+  .recap-cat-badge.comp { background: var(--comp); }
+  .recap-cat-badge.cogn { background: var(--cogn); }
+  .recap-cat-badge.soma { background: var(--soma); }
+  .recap-score { font-family: 'Georgia', 'Times New Roman', serif; font-size: 16px; font-weight: 600; }
+
+  .recap-totaux { padding: 14px 18px; border-top: 2px solid var(--beige-rose); display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .recap-totaux .total-item { background: var(--sable); padding: 10px 14px; border-radius: 4px; border: 1px solid var(--beige-rose); }
+  .recap-totaux .total-item .label { font-size: 11px; color: #666; margin-bottom: 4px; }
+  .recap-totaux .total-item .val { font-family: 'Georgia', 'Times New Roman', serif; font-size: 22px; font-weight: 600; }
+  .recap-totaux .total-item .val span { font-size: 14px; color: #aaa; font-weight: 400; }
+  .recap-totaux .total-item.comp .val { color: var(--comp); }
+  .recap-totaux .total-item.cogn .val { color: var(--cogn); }
+  .recap-totaux .total-item.soma .val { color: var(--soma); }
+  .score-total-box { grid-column: span 3; background: var(--olive); color: white; text-align: center; padding: 12px; border-radius: 4px; }
+  .score-total-box .label { font-size: 11px; opacity: 0.8; margin-bottom: 2px; }
+  .score-total-box .val { font-family: 'Georgia', 'Times New Roman', serif; font-size: 32px; font-weight: 600; }
+
+  .actions-bar { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { padding: 9px 20px; border-radius: 4px; font-family: 'Aptos', 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; letter-spacing: 0.3px; transition: all 0.15s; border: none; }
+  .btn-primary { background: var(--olive); color: white; }
+  .btn-primary:hover { background: #6d7a5e; }
+  .btn-secondary { background: var(--blanc); color: var(--noir); border: 1px solid var(--beige-rose); }
+  .btn-secondary:hover { background: var(--sauge); }
+  .btn-danger { background: var(--blanc); color: var(--terra); border: 1px solid #e0c8c4; }
+  .btn-danger:hover { background: #fdf0ee; }
+
+  .note-clinique { background: var(--blanc-casse); border: 1px solid var(--beige-rose); border-radius: 4px; padding: 12px 16px; margin-top: 20px; font-size: 11px; color: #777; font-style: italic; line-height: 1.7; }
+  .doc-footer { text-align: center; font-size: 10px; color: #aaa; padding: 20px; border-top: 1px solid var(--beige-rose); margin-top: 32px; letter-spacing: 0.3px; }
+
+  .print-report { display: none; }
+  .print-report h1, .print-report h2, .print-report h3 { font-family: Georgia, 'Times New Roman', serif; }
+  .print-report h1 { font-size: 21px; color: #536247; margin-bottom: 4px; }
+  .print-report h2 { font-size: 16px; color: #536247; margin: 22px 0 9px; padding-bottom: 5px; border-bottom: 2px solid #d8dfd0; }
+  .print-report .report-subtitle { color: #666; font-size: 10px; margin-bottom: 16px; }
+  .print-report .report-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 18px; padding: 12px; background: #f7f6f0; border: 1px solid #e4ded2; margin: 14px 0; }
+  .print-report .meta-label { color: #777; font-size: 9px; text-transform: uppercase; letter-spacing: .5px; }
+  .print-report .meta-value { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+  .print-report table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  .print-report th { background: #e9e5d9; text-align: left; color: #555; font-size: 9px; text-transform: uppercase; letter-spacing: .3px; }
+  .print-report th, .print-report td { border: 1px solid #e2ddd3; padding: 6px 7px; vertical-align: top; }
+  .print-report .answers-table td:first-child { width: 28px; text-align: center; color: #777; }
+  .print-report .answers-table td:last-child { width: 190px; font-weight: 600; }
+  .print-report .report-footer { margin-top: 20px; padding-top: 8px; border-top: 1px solid #ddd; color: #888; font-size: 8.5px; text-align: center; }
+  .print-report .report-note { font-size: 9px; color: #666; line-height: 1.5; margin-top: 12px; }
+
+  @media print {
+    @page { size: A4; margin: 14mm 13mm 16mm; }
+    html, body { background: white !important; color: #222; font-size: 10px; }
+    body > .doc-header { display: none !important; }
+    .container { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+    .container > :not(#print-report) { display: none !important; }
+    #print-report { display: block !important; color: #222; }
+    .print-report h2 { break-after: avoid; }
+    .print-report tr { break-inside: avoid; }
+    .print-report thead { display: table-header-group; }
+    .print-report .answers-section { break-before: page; }
+    .print-report .report-meta, .print-report th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+
+/* Refonte visuelle — identité éditoriale douce, contemporaine et chaleureuse */
+:root {
+  --olive: #818E71; --ocre: #b98562; --sable: #f3f0e9; --blanc-casse: #fffefa;
+  --beige: #f4eee5; --beige-rose: #e6dfd4; --noir: #29352f;
+  --comp: #818E71; --cogn: #a17d83; --soma: #b18b67;
+  --faible: #657653; --moderee: #a4773f; --elevee: #a65f57;
+}
+body { background:#f3f1eb; color:#29352f; font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size:14px; line-height:1.65; }
+.doc-header { position:relative; overflow:hidden; min-height:178px; padding:34px max(28px, calc((100% - 1040px)/2)) 30px; align-items:center; gap:20px; background:#818E71; color:#fffdf7; }
+.doc-header:after { content:''; position:absolute; width:310px; height:310px; border:1px solid rgba(255,255,255,.13); border-radius:50%; right:7%; top:-190px; box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025); }
+.brand-mark { width:48px; height:48px; flex:0 0 48px; border:1px solid rgba(255,255,255,.35); border-radius:50% 50% 50% 8px; transform:rotate(-12deg); display:flex; align-items:center; justify-content:center; gap:3px; }
+.brand-mark span { display:block; width:3px; border-radius:5px; background:#d8b69a; transform:rotate(12deg); }
+.brand-mark span:nth-child(1){height:13px}.brand-mark span:nth-child(2){height:23px}.brand-mark span:nth-child(3){height:17px}
+.header-copy { position:relative; z-index:1; }
+.doc-header .eyebrow,.welcome-kicker { font-size:9px; letter-spacing:2px; font-weight:700; color:#d8b69a; margin-bottom:8px; }
+.doc-header h1 { font-family:Georgia,serif; font-size:clamp(20px,3vw,29px); line-height:1.2; letter-spacing:-.3px; font-weight:400; }
+.doc-header h1 span { color:#d8b69a; }
+.doc-header .sub { margin-top:8px; font-size:12px; color:rgba(255,253,247,.72); font-style:normal; letter-spacing:.2px; }
+.label-doc { position:relative; z-index:1; margin-left:auto; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.24); color:#fffdf7; border-radius:30px; padding:7px 14px; font-size:9px; letter-spacing:1.5px; }
+.container { max-width:1040px; padding:34px 26px 70px; }
+.welcome-panel { background:#fffefa; border:1px solid #e8e1d7; border-radius:18px; padding:30px 34px 25px; margin:0 0 28px; box-shadow:0 8px 28px rgba(45,58,49,.045); position:relative; overflow:hidden; }
+.welcome-panel:after { content:'Y'; position:absolute; right:28px; top:-35px; font:190px/1 Georgia,serif; color:rgba(82,107,91,.055); pointer-events:none; }
+.welcome-kicker { color:#a4775e; }
+.welcome-panel h2 { font:400 clamp(24px,3vw,32px)/1.2 Georgia,serif; color:#657653; margin-bottom:11px; }
+.welcome-panel p { max-width:720px; color:#5f6962; font-size:14px; line-height:1.75; }
+.welcome-meta { margin-top:19px; display:flex; align-items:center; flex-wrap:wrap; gap:9px; color:#68736b; font-size:11px; letter-spacing:.15px; }
+.meta-dot { width:7px;height:7px;border-radius:50%;background:#a77e62;display:inline-block }.meta-separator{color:#c3b6a8}
+.identity-wrap { margin-bottom:24px; }
+.section-heading { display:flex; align-items:center; gap:13px; margin:0 0 13px 2px; }
+.section-index { font:italic 20px Georgia,serif; color:#a77e62; }
+.section-heading h2 { font:400 20px Georgia,serif; color:#657653; }
+.section-heading p { color:#899089; font-size:11px; margin-top:2px; }
+.identite { background:#fffefa; border:1px solid #e7e0d6; border-radius:14px; padding:21px 23px; gap:17px 28px; box-shadow:0 5px 18px rgba(45,58,49,.035); }
+.identite label { color:#778078; font-size:9px; letter-spacing:1.1px; font-weight:700; }
+.identite input { font:14px Inter,system-ui,sans-serif; padding:7px 2px; border-bottom-color:#ddd5ca; }
+.identite input:focus { border-bottom:2px solid #818E71; }
+.consigne { background:#f7f1e9; border:1px solid #eadfd1; border-left:4px solid #b98562; border-radius:12px; padding:19px 22px; margin-bottom:22px; font-size:13px; color:#4d5b52; }
+.consigne strong { color:#405b4b; }
+.consigne .echelle { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; margin-top:13px; font-size:11px; }
+.consigne .echelle span { background:rgba(255,255,255,.68); border:1px solid #e9dfd3; border-radius:8px; padding:7px 9px; }
+.consigne .echelle strong { display:inline-grid; place-items:center; width:21px;height:21px; border-radius:50%; background:#818E71;color:white;margin-right:5px; }
+.consigne .avertissement { color:#7c756d; font-size:10px; line-height:1.6; margin-top:14px; }
+.progress-bar { background:#fffefa; border:1px solid #e7e0d6; border-radius:12px; padding:13px 17px; margin-bottom:20px; font-size:11px; }
+.progress-track { height:7px; background:#e9e5dc; }.progress-fill { background:#818E71; }
+.cat-nav { gap:8px; margin-bottom:22px; }
+.cat-btn { background:#fffefa; border:1px solid #e5ded4; padding:9px 15px; border-radius:30px; font-size:11px; color:#526057; }
+.cat-btn.active { background:#818E71; border-color:#657653; }.cat-btn.comp.active{background:#818E71;border-color:#818E71}.cat-btn.cogn.active{background:#a17d83;border-color:#a17d83}.cat-btn.soma.active{background:#b18b67;border-color:#b18b67}
+.categorie-block { margin-bottom:27px; }
+.categorie-header { padding:14px 19px; border-radius:13px 13px 0 0; font:400 18px Georgia,serif; letter-spacing:.1px; }
+.dimension-block { border-color:#e8e2d9; }.dimension-header { padding:13px 18px; background:#f8f5ef; border-color:#e9e3da; }.dim-code { font-size:16px; }.dim-title { font-size:14px; }
+.strategie-box { padding:11px 18px; color:#657168; background:#fffefa; font-size:11px; }
+table.items-table thead th { background:#f2efe8; color:#6c766e; padding:9px 7px; font-size:9px; }
+table.items-table td { padding:10px 7px; border-bottom-color:#f0ede7; }
+table.items-table td.col-item { font-size:13px; line-height:1.6; padding-left:18px; }
+.score-btn { width:30px;height:30px;border-radius:50%;font-size:12px;border-color:#ded9cf;color:#657168; }
+.score-btn.selected { background:#818E71;border-color:#657653; }.score-btn.selected.comp{background:#818E71;border-color:#818E71}.score-btn.selected.cogn{background:#a17d83;border-color:#a17d83}.score-btn.selected.soma{background:#b18b67;border-color:#b18b67}
+.score-row { padding:13px 18px; }.score-row.comp{background:#edf2ef}.score-row.cogn{background:#f4edef}.score-row.soma{background:#f5f0e9}
+.recap-section { border:1px solid #e7e0d6; border-radius:14px; box-shadow:0 5px 18px rgba(45,58,49,.035); }
+.recap-header { background:#818E71; padding:15px 20px; font-size:19px; }
+table.recap-table { font-size:12px; } table.recap-table thead th { background:#f2efe8; padding:10px 13px; } table.recap-table tbody td { padding:11px 13px; }
+.recap-totaux { padding:17px; border-color:#e7e0d6; }.recap-totaux .total-item { background:#f7f4ee; border-color:#e9e2d8; border-radius:10px; padding:13px; }.score-total-box { background:#818E71; border-radius:10px; }
+.note-clinique { background:#f8f5ef; border:1px solid #e8e1d7; border-radius:12px; padding:16px 19px; color:#777d76; }
+.actions-bar { padding:19px; margin-top:22px; background:#eaece6; border:1px solid #dfe4dc; border-radius:14px; }
+.btn { padding:12px 19px; border-radius:30px; font-size:12px; }.btn-primary { background:#818E71; box-shadow:0 4px 12px rgba(129,142,113,.22); }.btn-primary:hover { background:#263c31; transform:translateY(-1px); }.btn-secondary { background:#fffefa; border-color:#d9ded6; }
+.doc-footer { color:#969d95; border-color:#e5e0d7; font-size:9px; letter-spacing:1px; text-transform:uppercase; }
+.print-report h1 { color:#657653; font-size:24px; }.print-report h2 { color:#657653; border-color:#d9e1d8; }
+.print-report .report-meta { background:#f6f4ee; border-color:#e6e0d6; padding:15px; }.print-report th { background:#e9eee9; }
+@media (max-width:700px) {
+ .doc-header { padding:25px 20px; min-height:150px; flex-wrap:wrap; gap:13px; }.brand-mark{width:40px;height:40px;flex-basis:40px}.label-doc{margin-left:53px}.container{padding:22px 13px 45px}.welcome-panel{padding:23px 21px}.welcome-panel:after{right:4px;top:-20px;font-size:130px}.identite{grid-template-columns:1fr;padding:17px}.consigne .echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-nav{display:grid;grid-template-columns:1fr 1fr}.cat-btn{padding:9px 10px}.score-btn{width:27px;height:27px}.score-btns{gap:2px}table.items-table td.col-item{font-size:12px;padding-left:9px}table.items-table thead th.col-notes{width:80px}.recap-totaux{grid-template-columns:1fr}.score-total-box{grid-column:span 1}
+}
+@media print {
+ body { background:#fff!important; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="header-copy">
+    <div class="eyebrow">ESPACE DE PASSATION · OUTIL D’EXPLORATION</div>
+    <h1>YRAI <span>—</span> Inventaire des attitudes d’évitement</h1>
+    <div class="sub">Young &amp; Rygh · 42 affirmations · 14 dimensions</div>
+  </div>
+  <div class="label-doc">Questionnaire</div>
+</header>
+
+<main class="container">
+  <section class="welcome-panel" aria-label="Présentation du questionnaire">
+    <div class="welcome-kicker">PRENDRE UN TEMPS POUR SOI</div>
+    <h2>Observer ses façons de faire face.</h2>
+    <p>Ce questionnaire vous invite à explorer certaines réactions et stratégies que vous pouvez mobiliser dans les situations difficiles. Répondez à votre rythme, en vous appuyant sur votre expérience habituelle.</p>
+    <div class="welcome-meta"><span class="meta-dot"></span> 42 affirmations <span class="meta-separator">·</span> Échelle de 1 à 6 <span class="meta-separator">·</span> Réponses enregistrées dans ce document pendant la passation</div>
+  </section>
+
+  <section class="identity-wrap">
+    <div class="section-heading"><span class="section-index">01</span><div><h2>Informations de passation</h2><p>Quelques repères pour identifier ce document.</p></div></div>
+  <div class="identite">
+    <div><label>Nom / Prénom (initiales)</label><input type="text" id="nom" placeholder="_______________"></div>
+    <div><label>Date</label><input type="text" id="date" placeholder="_______________"></div>
+    <div><label>Thérapeute</label><input type="text" id="therapeute" placeholder="_______________"></div>
+    <div><label>Contexte / motif</label><input type="text" id="contexte" placeholder="_______________"></div>
+    <div><label>Âge</label><input type="text" id="age" placeholder="___"></div>
+  </div>
+  </section>
+
+  <div class="consigne">
+    <strong>Consigne pour le patient</strong> — Lisez chaque affirmation et indiquez dans quelle mesure elle vous décrit en cliquant sur le chiffre correspondant :<br>
+    <div class="echelle">
+      <span><strong>1</strong> = Pas du tout vrai pour moi</span>
+      <span><strong>2</strong> = Plutôt faux</span>
+      <span><strong>3</strong> = Un peu plus vrai que faux</span>
+      <span><strong>4</strong> = Moyennement vrai</span>
+      <span><strong>5</strong> = Plutôt vrai</span>
+      <span><strong>6</strong> = Me décrit parfaitement</span>
+    </div>
+    <div class="avertissement">⚠ Ce questionnaire est un outil clinique d'exploration, inspiré du YRAI (Young &amp; Rygh, 1994). Les affirmations ont été reformulées à des fins cliniques et ne constituent pas la version officielle de l'outil. Il n'y a pas de bonnes ou mauvaises réponses. Répondez spontanément, en pensant à votre fonctionnement habituel.</div>
+  </div>
+
+  <!-- Progression -->
+  <div class="progress-bar">
+    <span id="progress-text">0 / 42 items complétés</span>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="progress-pct">0%</span>
+  </div>
+
+  <!-- Navigation -->
+  <div class="cat-nav">
+    <button class="cat-btn comp active" onclick="scrollToCat('catC', this)">▶ Comportemental (C1–C5)</button>
+    <button class="cat-btn cogn" onclick="scrollToCat('catE', this)">▶ Cognitif / Émotionnel (E1–E6)</button>
+    <button class="cat-btn soma" onclick="scrollToCat('catS', this)">▶ Somatique / Dissociatif (S1–S3)</button>
+    <button class="cat-btn active" onclick="scrollToCat('recap', this)">📊 Récapitulatif</button>
+  </div>
+
+  <!-- CATEGORIE C : Comportemental -->
+  <div class="categorie-block" id="catC">
+    <div class="categorie-header comp">▶ Évitement Comportemental</div>
+    <div id="dims-C"></div>
+  </div>
+
+  <!-- CATEGORIE E : Cognitif/Emotionnel -->
+  <div class="categorie-block" id="catE">
+    <div class="categorie-header cogn">▶ Évitement Cognitif / Émotionnel</div>
+    <div id="dims-E"></div>
+  </div>
+
+  <!-- CATEGORIE S : Somatique/Dissociatif -->
+  <div class="categorie-block" id="catS">
+    <div class="categorie-header soma">▶ Évitement Somatique / Dissociatif</div>
+    <div id="dims-S"></div>
+  </div>
+
+  <!-- RECAP -->
+  <div class="recap-section" id="recap">
+    <div class="recap-header">Tableau récapitulatif des scores</div>
+    <table class="recap-table">
+      <thead>
+        <tr>
+          <th>Catégorie</th>
+          <th>Code</th>
+          <th>Dimension</th>
+          <th>Score /18</th>
+          <th>Intensité</th>
+        </tr>
+      </thead>
+      <tbody id="recap-body"></tbody>
+    </table>
+    <div class="recap-totaux" id="recap-totaux"></div>
+  </div>
+
+  <div class="note-clinique">
+    <strong>Note clinique — Utilisation et limites</strong><br>
+    Cette grille est un outil d'exploration clinique inspiré du Young-Rygh Avoidance Inventory (YRAI, Young &amp; Rygh, 1994). Les items ont été reformulés librement à des fins de discussion thérapeutique et ne constituent pas une reproduction de l'outil officiel. La cotation (items 5 ou 6 = stratégie significativement présente) reste conforme à la logique de scoring original. Elle est à utiliser en complément du YRAI officiel disponible auprès du Schema Therapy Institute (www.schematherapy.com) et du YSQ.<br><br>
+    <em>Référence : Young, J. E., &amp; Rygh, J. (1994). Young-Rygh Avoidance Inventory (YRAI). New York: Cognitive Therapy Center.</em>
+  </div>
+
+  <div class="actions-bar">
+    <button class="btn btn-primary" onclick="exportCompletePDF()">🖨 Télécharger le compte rendu PDF</button>
+    <button class="btn btn-secondary" onclick="resetAll()">↺ Réinitialiser</button>
+  </div>
+
+  <section id="print-report" class="print-report" aria-hidden="true"></section>
+
+  <div class="doc-footer">© Cabinet de psychothérapie</div>
+</main>
+
+<script>
+const DATA = {
+  C1: {
+    cat: 'comp', catLabel: 'Comportemental',
+    title: 'Évitement des situations difficiles',
+    strategie: 'Éviter activement les situations, personnes ou lieux susceptibles de déclencher des émotions liées aux schémas.',
+    schemas: 'Abandon, Méfiance/Abus, Honte/Défectivité, Vulnérabilité',
+    items: [
+      [1, "J'évite les situations qui pourraient me mettre mal à l'aise ou me blesser."],
+      [2, "Je refuse d'aller à certains endroits ou de rencontrer certaines personnes pour ne pas ressentir de douleur."],
+      [3, "Je fuis les contextes où je pourrais être jugé(e) ou rejeté(e)."],
+    ]
+  },
+  C2: {
+    cat: 'comp', catLabel: 'Comportemental',
+    title: 'Distraction par l\'activité',
+    strategie: 'S\'occuper de manière excessive (travail, tâches, loisirs) pour ne pas ressentir les émotions inconfortables.',
+    schemas: 'Carence affective, Idéaux exigeants, Assujettissement',
+    items: [
+      [4, "Je me plonge dans le travail ou les activités pour ne pas penser à ce qui me dérange."],
+      [5, "Je reste constamment occupé(e) afin d'éviter de ressentir quelque chose de douloureux."],
+      [6, "Je remplis mon agenda pour ne jamais avoir à me retrouver seul(e) avec moi-même."],
+    ]
+  },
+  C3: {
+    cat: 'comp', catLabel: 'Comportemental',
+    title: 'Usage de substances ou comportements addictifs',
+    strategie: 'Recourir à l\'alcool, aux drogues, à la nourriture, aux jeux ou à d\'autres comportements pour engourdir les émotions.',
+    schemas: 'Manque de maîtrise de soi, Abandon, Carence affective',
+    items: [
+      [7, "Je bois de l'alcool ou prends des substances pour me calmer quand je suis stressé(e)."],
+      [8, "Je mange (ou me prive) de manière excessive pour gérer mes émotions."],
+      [9, "Je me tourne vers certains comportements (jeux, écrans, achats…) pour ne plus ressentir ce qui me dérange."],
+    ]
+  },
+  C4: {
+    cat: 'comp', catLabel: 'Comportemental',
+    title: 'Retrait social',
+    strategie: 'S\'isoler des autres pour éviter les situations relationnelles douloureuses ou le risque de rejet.',
+    schemas: 'Isolement social, Abandon, Honte/Défectivité, Méfiance',
+    items: [
+      [10, "Je m'isole des autres lorsque je me sens vulnérable ou blessé(e)."],
+      [11, "Je décline les invitations ou les rencontres sociales par peur de souffrir."],
+      [12, "Je préfère rester seul(e) plutôt que de risquer d'être rejeté(e) ou incompris(e)."],
+    ]
+  },
+  C5: {
+    cat: 'comp', catLabel: 'Comportemental',
+    title: 'Évitement de l\'intimité',
+    strategie: 'Éviter la proximité émotionnelle ou physique dans les relations pour se protéger de la douleur.',
+    schemas: 'Abandon, Méfiance/Abus, Fusion/Personnalité atrophiée',
+    items: [
+      [13, "J'évite de me laisser vraiment connaître des autres, même par ceux à qui je tiens."],
+      [14, "Je garde mes distances émotionnellement, même dans mes relations proches."],
+      [15, "Je sabote ou fuis les relations intimes avant qu'elles ne deviennent trop profondes."],
+    ]
+  },
+  E1: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Déni des souvenirs et des émotions',
+    strategie: 'Refuser de se souvenir d\'événements douloureux ou nier l\'existence de certaines émotions.',
+    schemas: 'Méfiance/Abus, Honte, Abandon',
+    items: [
+      [16, "J'essaie de ne pas penser aux choses qui m'ont fait souffrir dans le passé."],
+      [17, "Je me dis que ce qui s'est passé n'était pas si grave, même quand je sais que c'était douloureux."],
+      [18, "Je bloque les souvenirs difficiles dès qu'ils commencent à remonter."],
+    ]
+  },
+  E2: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Rationalisation et contrôle excessif',
+    strategie: 'Intellectualiser les émotions, analyser au lieu de ressentir, chercher à tout contrôler mentalement.',
+    schemas: 'Inhibition émotionnelle, Idéaux exigeants, Assujettissement',
+    items: [
+      [19, "J'analyse mes problèmes de manière très logique pour éviter de les ressentir émotionnellement."],
+      [20, "Je me dis que les émotions sont une faiblesse et qu'il vaut mieux les contrôler."],
+      [21, "Je reste dans ma tête plutôt que de laisser monter ce que je ressens vraiment."],
+    ]
+  },
+  E3: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Minimisation et banalisation',
+    strategie: 'Réduire l\'importance de ses propres besoins, souffrances ou problèmes pour ne pas y faire face.',
+    schemas: 'Carence affective, Sacrifice de soi, Honte',
+    items: [
+      [22, "Je me dis que mes problèmes ne sont pas importants comparés à ceux des autres."],
+      [23, "Je minimise ce que je ressens pour ne pas paraître trop sensible ou trop exigeant(e)."],
+      [24, "Je balaie mes besoins émotionnels en me disant que cela ne vaut pas la peine d'en parler."],
+    ]
+  },
+  E4: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Distraction mentale (rêveries, écrans, fantasmes)',
+    strategie: 'Utiliser la rêverie, la télévision, les jeux vidéo ou les fantasmes pour s\'évader de la réalité émotionnelle.',
+    schemas: 'Carence affective, Isolement, Inhibition émotionnelle',
+    items: [
+      [25, "Je regarde beaucoup la télévision ou passe du temps sur les écrans quand je suis seul(e)."],
+      [26, "Je me réfugie dans des rêveries ou des fantasies pour éviter de penser à ma vie réelle."],
+      [27, "Je me perds dans des histoires imaginaires lorsque mes émotions deviennent trop intenses."],
+    ]
+  },
+  E5: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Suppression et évitement émotionnel passif',
+    strategie: 'Bloquer passivement les émotions, les mettre à distance, ne pas les laisser exister consciemment.',
+    schemas: 'Inhibition émotionnelle, Honte, Abandon',
+    items: [
+      [28, "Quand une émotion douloureuse commence à monter, je l'écrase immédiatement."],
+      [29, "Je m'engourdis émotionnellement pour ne plus rien ressentir."],
+      [30, "Je reste « vide » ou déconnecté(e) de moi-même quand les choses deviennent trop difficiles."],
+    ]
+  },
+  E6: {
+    cat: 'cogn', catLabel: 'Cognitif / Émotionnel',
+    title: 'Évitement de la prise de décision ou de responsabilité',
+    strategie: 'Remettre à plus tard, déléguer ou éviter les décisions pour ne pas affronter l\'angoisse associée.',
+    schemas: 'Dépendance/Incompétence, Vulnérabilité, Échec',
+    items: [
+      [31, "Je procrastine et reporte les décisions importantes pour éviter de ressentir l'angoisse qu'elles suscitent."],
+      [32, "Je laisse les autres décider à ma place pour ne pas avoir à assumer la responsabilité."],
+      [33, "J'évite de m'engager dans des projets par peur d'échouer ou d'être déçu(e)."],
+    ]
+  },
+  S1: {
+    cat: 'soma', catLabel: 'Somatique / Dissociatif',
+    title: 'Somatisation',
+    strategie: 'Exprimer ou bloquer les émotions via le corps : douleurs, fatigue, maladie, malaises sans cause organique identifiée.',
+    schemas: 'Vulnérabilité, Abandon, Carence affective',
+    items: [
+      [34, "Je tombe souvent malade ou ressens des douleurs physiques quand les choses vont mal."],
+      [35, "Mon corps réagit fortement (maux de tête, ventre, fatigue) lorsque je suis sous pression émotionnelle."],
+      [36, "Je me sens physiquement épuisé(e) sans raison médicale claire dans les moments de stress."],
+    ]
+  },
+  S2: {
+    cat: 'soma', catLabel: 'Somatique / Dissociatif',
+    title: 'Dissociation et détachement',
+    strategie: 'Se sentir « absent(e) » de soi-même, déconnecté(e) de la réalité ou de ses émotions, comme si on observait sa vie de loin.',
+    schemas: 'Méfiance/Abus, Honte, Abandon, Fusion',
+    items: [
+      [37, "Je me sens parfois déconnecté(e) de moi-même, comme si j'observais ma vie de l'extérieur."],
+      [38, "Il m'arrive de « décrocher » mentalement sans m'en rendre compte dans les moments difficiles."],
+      [39, "Je perds parfois le fil de ce que je ressens, comme si mes émotions n'existaient plus."],
+    ]
+  },
+  S3: {
+    cat: 'soma', catLabel: 'Somatique / Dissociatif',
+    title: 'Comportements d\'auto-apaisement et régulation corporelle',
+    strategie: 'Utiliser des comportements corporels répétitifs (manger, dormir excessivement, activité physique compulsive…) pour réguler les tensions émotionnelles.',
+    schemas: 'Manque de maîtrise de soi, Carence affective, Inhibition',
+    items: [
+      [40, "Je dors beaucoup plus que nécessaire pour éviter de penser ou de ressentir."],
+      [41, "Je mange (ou je fais du sport) de façon compulsive pour gérer mes tensions intérieures."],
+      [42, "Je cherche des sensations corporelles (chaleur, confort, stimulations…) pour m'apaiser quand je suis perturbé(e)."],
+    ]
+  }
+};
+
+// scores[dim] = [null, null, null] (3 items each)
+const scores = {};
+Object.keys(DATA).forEach(dim => { scores[dim] = [null, null, null]; });
+
+function setScore(dim, idx, val) {
+  scores[dim][idx] = val;
+  document.querySelectorAll(`.score-btn[data-dim="${dim}"][data-idx="${idx}"]`).forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.dataset.val) === val);
+  });
+  updateDimScore(dim);
+  updateRecap();
+  updateProgress();
+}
+
+// Intensité : 3 items, max 18. Adapt seuils proportionnellement: Faible 3-7, Modérée 8-12, Élevée 13-18
+function getIntensity(score) {
+  if (score === null) return null;
+  if (score >= 3 && score <= 7) return 'faible';
+  if (score >= 8 && score <= 12) return 'moderee';
+  if (score >= 13 && score <= 18) return 'elevee';
+  return null;
+}
+
+function intensityLabel(i) {
+  if (i === 'faible') return 'Faible (3–7)';
+  if (i === 'moderee') return 'Modérée (8–12)';
+  if (i === 'elevee') return 'Élevée (13–18)';
+  return 'Non complété';
+}
+
+function updateDimScore(dim) {
+  const vals = scores[dim];
+  const filled = vals.filter(v => v !== null);
+  const valEl = document.getElementById('val-' + dim);
+  const intEl = document.getElementById('int-' + dim);
+  const cat = DATA[dim].cat;
+
+  if (filled.length < 3) {
+    valEl.innerHTML = (filled.length > 0 ? '…' : '—') + ' <span class="denom">/ 18</span>';
+    intEl.className = 'intensite-badge nc';
+    intEl.textContent = filled.length > 0 ? `${filled.length}/3 complété(s)` : 'Non complété';
+    return;
+  }
+  const total = vals.reduce((a, b) => a + b, 0);
+  const intensity = getIntensity(total);
+  valEl.innerHTML = `${total} <span class="denom">/ 18</span>`;
+  intEl.className = `intensite-badge ${intensity}`;
+  intEl.textContent = intensityLabel(intensity);
+}
+
+function updateProgress() {
+  const total = 42;
+  const filled = Object.values(scores).reduce((acc, v) => acc + v.filter(x => x !== null).length, 0);
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('progress-text').textContent = `${filled} / ${total} items complétés`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function updateRecap() {
+  const tbody = document.getElementById('recap-body');
+  tbody.innerHTML = '';
+
+  Object.keys(DATA).forEach(dim => {
+    const d = DATA[dim];
+    const vals = scores[dim];
+    const filled = vals.filter(v => v !== null).length === 3;
+    const total = filled ? vals.reduce((a, b) => a + b, 0) : null;
+    const intensity = filled ? getIntensity(total) : null;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="recap-cat-badge ${d.cat}">${d.catLabel}</span></td>
+      <td><strong>${dim}</strong></td>
+      <td style="font-size:12px">${d.title}</td>
+      <td><span class="recap-score">${filled ? total : '—'}</span> <span style="color:#aaa;font-size:11px">/18</span></td>
+      <td>${filled ? `<span class="intensite-badge ${intensity}">${intensityLabel(intensity)}</span>` : '<span class="intensite-badge nc">—</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Category totals
+  const cats = { comp: [], cogn: [], soma: [] };
+  const catMax = { comp: 90, cogn: 108, soma: 54 };
+  const catDims = { comp: ['C1','C2','C3','C4','C5'], cogn: ['E1','E2','E3','E4','E5','E6'], soma: ['S1','S2','S3'] };
+  const catNames = { comp: 'Comportemental', cogn: 'Cognitif / Émotionnel', soma: 'Somatique / Dissociatif' };
+
+  Object.keys(catDims).forEach(cat => {
+    catDims[cat].forEach(dim => {
+      const vals = scores[dim];
+      if (vals.filter(v => v !== null).length === 3) cats[cat].push(vals.reduce((a, b) => a + b, 0));
+    });
+  });
+
+  let totalScore = 0;
+  let allFilled = true;
+  const totauxEl = document.getElementById('recap-totaux');
+  totauxEl.innerHTML = '';
+
+  ['comp', 'cogn', 'soma'].forEach(cat => {
+    const n = catDims[cat].length;
+    const filled = cats[cat].length === n;
+    const sum = filled ? cats[cat].reduce((a, b) => a + b, 0) : null;
+    if (!filled) allFilled = false;
+    else totalScore += sum;
+
+    const div = document.createElement('div');
+    div.className = `total-item ${cat}`;
+    div.innerHTML = `
+      <div class="label">${catNames[cat]}</div>
+      <div class="val">${filled ? sum : '—'} <span>/ ${catMax[cat]}</span></div>
+    `;
+    totauxEl.appendChild(div);
+  });
+
+  const totalDiv = document.createElement('div');
+  totalDiv.className = 'score-total-box';
+  totalDiv.innerHTML = `
+    <div class="label">SCORE TOTAL (42 items)</div>
+    <div class="val">${allFilled ? totalScore : '—'} <span style="font-size:18px;opacity:0.7">/ 252</span></div>
+  `;
+  totauxEl.appendChild(totalDiv);
+}
+
+function buildDim(dim, containerSelector) {
+  const d = DATA[dim];
+  const container = document.getElementById(containerSelector);
+  const cat = d.cat;
+
+  const block = document.createElement('div');
+  block.className = 'dimension-block';
+  block.id = 'dim-' + dim;
+
+  let rows = '';
+  d.items.forEach(([num, text], idx) => {
+    let btns = '';
+    for (let v = 1; v <= 6; v++) {
+      btns += `<td style="text-align:center"><button class="score-btn ${cat}" data-dim="${dim}" data-idx="${idx}" data-val="${v}" onclick="setScore('${dim}',${idx},${v})">${v}</button></td>`;
+    }
+    rows += `<tr>
+      <td class="col-n">${num}</td>
+      <td class="col-item">${text}</td>
+      ${btns}
+      <td class="col-notes"><input type="text" placeholder=""></td>
+    </tr>`;
+  });
+
+  block.innerHTML = `
+    <div class="dimension-header">
+      <span class="dim-code ${cat}">${dim}</span>
+      <span class="dim-title">${d.title}</span>
+    </div>
+    <div class="strategie-box">
+      <strong>Stratégie :</strong> ${d.strategie}<br>
+      <strong>Schémas associés :</strong> <em>${d.schemas}</em>
+    </div>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="col-n">N°</th>
+          <th class="col-item">Affirmation</th>
+          <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th>
+          <th class="col-notes">Notes</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="score-row ${cat}" id="score-${dim}">
+      <div>Score ${dim} :</div>
+      <div class="score-val" id="val-${dim}">— <span class="denom">/ 18</span></div>
+      <span class="intensite-badge nc" id="int-${dim}">Non complété</span>
+    </div>
+  `;
+  container.appendChild(block);
+}
+
+function scrollToCat(id, btn) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.cat-nav .cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const SCALE_LABELS = {
+  1: 'Pas du tout vrai pour moi',
+  2: 'Plutôt faux',
+  3: 'Un peu plus vrai que faux',
+  4: 'Moyennement vrai',
+  5: 'Plutôt vrai',
+  6: 'Me décrit parfaitement'
+};
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
+function getReportTotals() {
+  const catDims = {
+    comp: ['C1','C2','C3','C4','C5'],
+    cogn: ['E1','E2','E3','E4','E5','E6'],
+    soma: ['S1','S2','S3']
+  };
+  const catLabels = {
+    comp: 'Comportemental',
+    cogn: 'Cognitif / Émotionnel',
+    soma: 'Somatique / Dissociatif'
+  };
+  const totals = [];
+  let grandTotal = 0;
+  let allComplete = true;
+  Object.entries(catDims).forEach(([cat, dims]) => {
+    const values = dims.flatMap(dim => scores[dim]);
+    const complete = values.every(v => v !== null);
+    const sum = complete ? values.reduce((a, b) => a + b, 0) : null;
+    if (complete) grandTotal += sum;
+    else allComplete = false;
+    totals.push({ label: catLabels[cat], score: sum, max: values.length * 6, complete });
+  });
+  return { totals, grandTotal: allComplete ? grandTotal : null, allComplete };
+}
+
+function buildPrintReport() {
+  const report = document.getElementById('print-report');
+  const meta = {
+    nom: document.getElementById('nom').value.trim(),
+    date: document.getElementById('date').value.trim(),
+    therapeute: document.getElementById('therapeute').value.trim(),
+    contexte: document.getElementById('contexte').value.trim(),
+    age: document.getElementById('age').value.trim()
+  };
+  const answered = Object.values(scores).reduce((sum, vals) => sum + vals.filter(v => v !== null).length, 0);
+  const pct = Math.round(answered / 42 * 100);
+  const totals = getReportTotals();
+
+  let dimensionsRows = '';
+  Object.keys(DATA).forEach(dim => {
+    const d = DATA[dim];
+    const vals = scores[dim];
+    const complete = vals.every(v => v !== null);
+    const score = complete ? vals.reduce((a,b) => a+b, 0) : null;
+    dimensionsRows += `<tr><td>${escapeHTML(dim)}</td><td>${escapeHTML(d.title)}</td><td>${score === null ? 'Incomplet' : `${score} / 18`}</td><td>${score === null ? 'Non calculée' : escapeHTML(intensityLabel(getIntensity(score)))}</td></tr>`;
+  });
+
+  let categoryRows = totals.totals.map(t => `<tr><td>${escapeHTML(t.label)}</td><td>${t.score === null ? 'Incomplet' : `${t.score} / ${t.max}`}</td></tr>`).join('');
+  categoryRows += `<tr><td><strong>Total général</strong></td><td><strong>${totals.grandTotal === null ? 'Incomplet' : `${totals.grandTotal} / 252`}</strong></td></tr>`;
+
+  let answerRows = '';
+  Object.keys(DATA).forEach(dim => {
+    const d = DATA[dim];
+    answerRows += `<tr class="dimension-print-heading"><td colspan="3"><strong>${escapeHTML(dim)} — ${escapeHTML(d.title)}</strong></td></tr>`;
+    d.items.forEach(([num, question], idx) => {
+      const val = scores[dim][idx];
+      const response = val === null ? 'Non renseignée' : `${val} — ${SCALE_LABELS[val]}`;
+      answerRows += `<tr><td>${num}</td><td>${escapeHTML(question)}</td><td>${escapeHTML(response)}</td></tr>`;
+    });
+  });
+
+  report.innerHTML = `
+    <header>
+      <h1>YRAI <span style="color:#b98562">—</span> Compte rendu de passation</h1>
+      <div class="report-subtitle">Inventaire des attitudes d’évitement · Grille d’exploration clinique · 42 affirmations / 14 dimensions</div>
+    </header>
+    <div class="report-meta">
+      <div><div class="meta-label">Nom / Prénom (initiales)</div><div class="meta-value">${escapeHTML(meta.nom || 'Non renseigné')}</div></div>
+      <div><div class="meta-label">Date de passation</div><div class="meta-value">${escapeHTML(meta.date || 'Non renseignée')}</div></div>
+      <div><div class="meta-label">Thérapeute</div><div class="meta-value">${escapeHTML(meta.therapeute || 'Non renseigné')}</div></div>
+      <div><div class="meta-label">Âge</div><div class="meta-value">${escapeHTML(meta.age || 'Non renseigné')}</div></div>
+      <div style="grid-column:1/-1"><div class="meta-label">Contexte / motif</div><div class="meta-value">${escapeHTML(meta.contexte || 'Non renseigné')}</div></div>
+      <div><div class="meta-label">Complétion</div><div class="meta-value">${answered} / 42 items (${pct} %)</div></div>
+    </div>
+    <h2>1. Résultats par dimension</h2>
+    <table><thead><tr><th>Code</th><th>Dimension</th><th>Score</th><th>Intensité</th></tr></thead><tbody>${dimensionsRows}</tbody></table>
+    <h2>2. Scores par catégorie</h2>
+    <table><thead><tr><th>Catégorie</th><th>Score</th></tr></thead><tbody>${categoryRows}</tbody></table>
+    <p class="report-note">Les scores des dimensions sont calculés uniquement lorsque les trois items correspondants sont renseignés. Les scores de catégorie et le total général sont affichés comme incomplets si tous les items de la catégorie ne sont pas renseignés. Les réponses manquantes sont signalées dans le détail.</p>
+    <section class="answers-section">
+      <h2>3. Réponses détaillées — affirmations et choix du patient</h2>
+      <table class="answers-table"><thead><tr><th>N°</th><th>Affirmation</th><th>Réponse sélectionnée</th></tr></thead><tbody>${answerRows}</tbody></table>
+    </section>
+    <p class="report-note"><strong>Note d'utilisation :</strong> cet outil d'exploration est inspiré du Young-Rygh Avoidance Inventory (YRAI, Young &amp; Rygh, 1994). Les affirmations ont été reformulées à des fins de discussion clinique et ne constituent pas la version officielle de l'outil. Les résultats sont à interpréter dans leur contexte et ne constituent pas, à eux seuls, un diagnostic.</p>
+    <div class="report-footer">Document généré localement dans le navigateur · Cabinet de psychothérapie</div>
+  `;
+}
+
+function exportCompletePDF() {
+  const answered = Object.values(scores).reduce((sum, vals) => sum + vals.filter(v => v !== null).length, 0);
+  if (answered === 0) {
+    alert('Aucune réponse n’a encore été renseignée. Veuillez compléter le questionnaire avant de générer le compte rendu.');
+    return;
+  }
+  buildPrintReport();
+  window.print();
+}
+
+function resetAll() {
+  if (!confirm('Réinitialiser tous les scores ? Cette action est irréversible.')) return;
+  Object.keys(scores).forEach(dim => { scores[dim] = [null, null, null]; });
+  document.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+  Object.keys(DATA).forEach(dim => updateDimScore(dim));
+  updateRecap();
+  updateProgress();
+  document.querySelectorAll('.identite input').forEach(i => i.value = '');
+}
+
+// Build all dimensions
+['C1','C2','C3','C4','C5'].forEach(dim => buildDim(dim, 'dims-C'));
+['E1','E2','E3','E4','E5','E6'].forEach(dim => buildDim(dim, 'dims-E'));
+['S1','S2','S3'].forEach(dim => buildDim(dim, 'dims-S'));
+updateRecap();
+updateProgress();
+</script>
+</body>
+</html>
